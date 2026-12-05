@@ -30,6 +30,11 @@ if (width > 1024 || height > 1024) {
 if (statSync(source).size > 1024 * 1024) {
   throw new Error("entry.png is over the 1 MiB limit");
 }
+// The gate wants a whole image: the PNG must end with its IEND chunk.
+const iend = Buffer.from([0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+if (!bytes.subarray(bytes.length - iend.length).equals(iend)) {
+  throw new Error("entry.png is truncated: no IEND chunk at the end");
+}
 
 mkdirSync("/output", { recursive: true });
 copyFileSync(source, "/output/entry.png");
